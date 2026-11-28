@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login - SentryGrid SIEM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <div class="brand" style="justify-content:center;margin-bottom:24px;">
+      <span class="brand-mark">◆</span>
+      <span class="brand-name">SentryGrid <small>SIEM</small></span>
+    </div>
+    <h2>Analyst Sign-In</h2>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    <form method="post">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="analyst" required>
+      <label>Password</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+      <button type="submit" class="btn btn-primary full">Sign In</button>
+    </form>
+    <p class="hint">Demo credentials: <b>analyst</b> / <b>analyst123</b></p>
+    <p class="hint small">Academic project — no real data. All logs are sample or simulated.</p>
+  </div>
+</body>
+</html>

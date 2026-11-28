@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+
+<div class="page-header"><h1>Settings</h1></div>
+
+<div class="detail-card">
+  <h2>System Status</h2>
+  <table class="kv-table">
+    <tr><td>Total Events in Database</td><td>{{ event_count }}</td></tr>
+    <tr><td>Total Alerts Generated</td><td>{{ alert_count }}</td></tr>
+    <tr><td>Database Engine</td><td>SQLite (siem.db)</td></tr>
+    <tr><td>Mode</td><td>Academic Demonstration (no real systems monitored)</td></tr>
+  </table>
+</div>
+
+<div class="detail-card">
+  <h2>Reset Demo Data</h2>
+  <p class="muted">This clears the database and reloads the original sample logs (Windows Sysmon CSV + Linux auth/access logs), then re-runs detection and correlation.</p>
+  <form method="post" action="{{ url_for('reset_demo') }}" onsubmit="return confirm('Reset all data to the sample baseline?');">
+    <button type="submit" class="btn btn-accent">Reset to Sample Data</button>
+  </form>
+</div>
+{% endblock %}

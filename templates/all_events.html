@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}All Events{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Centralized Event Management</h1>
+  <span class="muted">{{ "{:,}".format(total) }} total events</span>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" placeholder="Search command/process/action..." value="{{ filters.q }}">
+  <select name="os">
+    <option value="">All OS</option>
+    <option value="Windows" {{ 'selected' if filters.os=='Windows' }}>Windows</option>
+    <option value="Linux" {{ 'selected' if filters.os=='Linux' }}>Linux</option>
+  </select>
+  <select name="severity">
+    <option value="">All Severity</option>
+    {% for s in severities %}<option value="{{ s }}" {{ 'selected' if filters.severity==s }}>{{ s }}</option>{% endfor %}
+  </select>
+  <select name="event_type">
+    <option value="">All Event Types</option>
+    {% for t in event_types %}<option value="{{ t }}" {{ 'selected' if filters.event_type==t }}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="host">
+    <option value="">All Hosts</option>
+    {% for h in hosts %}<option value="{{ h }}" {{ 'selected' if filters.host==h }}>{{ h }}</option>{% endfor %}
+  </select>
+  <input type="text" name="source_ip" placeholder="Source IP" value="{{ filters.source_ip }}">
+  <input type="text" name="username" placeholder="Username" value="{{ filters.username }}">
+  <button type="submit" class="btn btn-primary">Apply Filters</button>
+  <a href="{{ url_for('all_events') }}" class="btn btn-mini">Clear</a>
+</form>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th><th>OS</th><th>Host</th><th>Source IP</th><th>Username</th>
+        <th>Event Type</th><th>Action</th><th>Severity</th><th>Source</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e['timestamp'] }}</td>
+        <td>{{ e['os'] }}</td>
+        <td>{{ e['host'] or '—' }}</td>
+        <td>{{ e['source_ip'] or '—' }}</td>
+        <td>{{ e['username'] or '—' }}</td>
+        <td>{{ e['event_type'] }}</td>
+        <td>{{ e['action'] }}</td>
+        <td><span class="badge badge-{{ e['severity']|lower }}">{{ e['severity'] }}</span></td>
+        <td class="small">{{ e['source'] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">No events match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="pagination">
+  {% for p in range(1, total_pages+1) %}
+    <a class="{{ 'active' if p==page }}"
+       href="{{ url_for('all_events', page=p, **filters) }}">{{ p }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

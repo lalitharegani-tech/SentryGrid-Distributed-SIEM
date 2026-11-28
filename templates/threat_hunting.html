@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Threat Hunting{% endblock %}
+{% block content %}
+
+<div class="page-header"><h1>Threat Hunting (SPL-Style Search)</h1></div>
+
+<form method="post" class="spl-form">
+  <input type="text" name="query" class="spl-input" placeholder='index=linux sourcetype=auth "Failed password" | stats count by src_ip, user | where count > 10' value="{{ query }}">
+  <button type="submit" class="btn btn-primary">Run Search</button>
+</form>
+
+<div class="spl-examples">
+  <span class="muted">Try:</span>
+  {% for ex in examples %}
+    <button type="button" class="chip" onclick="document.querySelector('.spl-input').value=this.dataset.q">{{ ex[:38] }}...</button>
+  {% endfor %}
+</div>
+<script>
+document.querySelectorAll('.chip').forEach((el,i)=>{el.dataset.q={{ examples|tojson }}[i];});
+</script>
+
+{% if result %}
+<div class="results-summary">
+  <b>{{ result.result_count }}</b> matching event(s) for query: <code>{{ query }}</code>
+</div>
+
+{% if result.stats %}
+<div class="table-card">
+  <h3>Stats Result</h3>
+  <table class="data-table">
+    <thead><tr>
+      {% for key in result.stats[0].keys() %}{% if key != 'count' %}<th>{{ key }}</th>{% endif %}{% endfor %}
+      <th>Count</th>
+    </tr></thead>
+    <tbody>
+      {% for row in result.stats %}
+      <tr>
+        {% for key, val in row.items() %}{% if key != 'count' %}<td>{{ val }}</td>{% endif %}{% endfor %}
+        <td><b>{{ row['count'] }}</b></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="table-card">
+  <h3>Matching Events</h3>
+  <table class="data-table">
+    <thead><tr><th>Timestamp</th><th>Source IP</th><th>Host</th><th>Username</th><th>Event</th><th>Severity</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in result.matched_events[:200] %}
+      <tr>
+        <td>{{ e['timestamp'] }}</td>
+        <td>{{ e['source_ip'] or '—' }}</td>
+        <td>{{ e['host'] or '—' }}</td>
+        <td>{{ e['username'] or '—' }}</td>
+        <td>{{ e['action'] }}</td>
+        <td><span class="badge badge-{{ (e['severity']|lower) if e['severity'] else 'low' }}">{{ e['severity'] }}</span></td>
+        <td>{{ e['status'] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">No events matched this query.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

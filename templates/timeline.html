@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Attack Timeline{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Attack Timeline</h1>
+  <form method="get" class="filter-bar">
+    <select name="incident_id" onchange="this.form.submit()">
+      {% for i in all_incidents %}
+      <option value="{{ i['id'] }}" {{ 'selected' if incident and incident['id']==i['id'] }}>
+        #{{ i['id'] }} — {{ i['title'] }} ({{ i['first_seen'] }})
+      </option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if incident %}
+<p class="muted">Showing correlated attack chain for incident <b>#{{ incident['id'] }}</b>: {{ incident['title'] }}</p>
+
+<div class="timeline">
+  {% for e in events %}
+  <div class="timeline-item sev-{{ e['severity']|lower }}">
+    <div class="timeline-time">{{ e['timestamp'] }}</div>
+    <div class="timeline-dot"></div>
+    <div class="timeline-content">
+      <b>{{ e['action']|replace('_',' ')|title }}</b>
+      <span class="badge badge-{{ e['severity']|lower }}">{{ e['severity'] }}</span>
+      <div class="small muted">
+        {{ e['host'] or '' }} {% if e['source_ip'] %}· {{ e['source_ip'] }}{% endif %}
+        {% if e['username'] %}· user: {{ e['username'] }}{% endif %}
+      </div>
+    </div>
+  </div>
+  {% if not loop.last %}<div class="timeline-arrow">↓</div>{% endif %}
+  {% endfor %}
+  <div class="timeline-item sev-high final-alert">
+    <div class="timeline-dot"></div>
+    <div class="timeline-content"><b>ALERT / INCIDENT GENERATED</b></div>
+  </div>
+</div>
+{% else %}
+<p class="muted">No incidents yet. Run a simulation (e.g. Authentication Anomaly) from the Dashboard to build an attack chain.</p>
+{% endif %}
+{% endblock %}

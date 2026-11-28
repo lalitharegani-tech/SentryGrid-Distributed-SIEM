@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Incident Investigation{% endblock %}
+{% block content %}
+
+<div class="page-header"><h1>Incident Investigation</h1></div>
+
+<div class="detail-card">
+  <h2>Alert Details</h2>
+  <table class="kv-table">
+    <tr><td>Alert Type</td><td>{{ alert['alert_type'] }}</td></tr>
+    <tr><td>Severity</td><td><span class="badge badge-{{ alert['severity']|lower }}">{{ alert['severity'] }}</span></td></tr>
+    <tr><td>Source IP</td><td>{{ alert['source_ip'] or '—' }}</td></tr>
+    <tr><td>Target Host</td><td>{{ alert['target_host'] or '—' }}</td></tr>
+    <tr><td>Username</td><td>{{ alert['username'] or '—' }}</td></tr>
+    <tr><td>Detection Rule</td><td>{{ alert['rule_code'] }}</td></tr>
+    <tr><td>First Seen</td><td>{{ alert['first_seen'] }}</td></tr>
+    <tr><td>Last Seen</td><td>{{ alert['last_seen'] }}</td></tr>
+    <tr><td>Status</td><td>{{ alert['status'] }}</td></tr>
+  </table>
+  <p class="alert-detail">{{ alert['detail'] }}</p>
+</div>
+
+<div class="table-card">
+  <h2>Related Events</h2>
+  <table class="data-table">
+    <thead><tr><th>Timestamp</th><th>Host</th><th>Source IP</th><th>Username</th><th>Action</th><th>Severity</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e['timestamp'] }}</td>
+        <td>{{ e['host'] or '—' }}</td>
+        <td>{{ e['source_ip'] or '—' }}</td>
+        <td>{{ e['username'] or '—' }}</td>
+        <td>{{ e['action'] }}</td>
+        <td><span class="badge badge-{{ e['severity']|lower }}">{{ e['severity'] }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">No related events found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <a class="btn btn-mini" href="{{ url_for('all_events') }}">View All Events</a>
+</div>
+{% endblock %}

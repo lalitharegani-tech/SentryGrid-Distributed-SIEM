@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Windows Endpoint Monitoring{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Windows Endpoint Monitoring</h1>
+  <form method="post" enctype="multipart/form-data" class="upload-form">
+    <input type="file" name="logfile" accept=".csv,.json" required>
+    <button type="submit" class="btn btn-primary">Import Sysmon Log (CSV/JSON)</button>
+  </form>
+</div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th><th>Host</th><th>Event ID</th><th>Process</th><th>User</th>
+        <th>Process Path</th><th>Source IP</th><th>Destination IP</th><th>Event Type</th><th>Severity</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td>{{ e['timestamp'] }}</td>
+        <td>{{ e['host'] }}</td>
+        <td>{{ e['event_id'] }}</td>
+        <td><code>{{ e['process_name'] }}</code></td>
+        <td>{{ e['username'] }}</td>
+        <td class="mono small">{{ e['command_line'] }}</td>
+        <td>{{ e['source_ip'] or '—' }}</td>
+        <td>{{ e['destination_ip'] or '—' }}</td>
+        <td>{{ e['event_type'] }}</td>
+        <td><span class="badge badge-{{ e['severity']|lower }}">{{ e['severity'] }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10">No Windows events yet. Import a Sysmon log above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

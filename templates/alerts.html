@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+
+<div class="page-header"><h1>Security Alerts</h1></div>
+
+<form method="get" class="filter-bar">
+  <select name="status">
+    <option value="">All Status</option>
+    <option value="Open" {{ 'selected' if status_filter=='Open' }}>Open</option>
+    <option value="Investigating" {{ 'selected' if status_filter=='Investigating' }}>Investigating</option>
+    <option value="Resolved" {{ 'selected' if status_filter=='Resolved' }}>Resolved</option>
+  </select>
+  <select name="severity">
+    <option value="">All Severity</option>
+    <option value="HIGH" {{ 'selected' if sev_filter=='HIGH' }}>High</option>
+    <option value="MEDIUM" {{ 'selected' if sev_filter=='MEDIUM' }}>Medium</option>
+    <option value="LOW" {{ 'selected' if sev_filter=='LOW' }}>Low</option>
+  </select>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<div class="alert-grid">
+  {% for a in alerts %}
+  <div class="alert-card sev-{{ a['severity']|lower }}">
+    <div class="alert-card-head">
+      <span class="badge badge-{{ a['severity']|lower }}">{{ a['severity'] }}</span>
+      <span class="alert-status status-{{ a['status']|lower }}">{{ a['status'] }}</span>
+    </div>
+    <h3>{{ a['alert_type'] }}</h3>
+    <table class="kv-table">
+      <tr><td>Source IP</td><td>{{ a['source_ip'] or '—' }}</td></tr>
+      <tr><td>Target Host</td><td>{{ a['target_host'] or '—' }}</td></tr>
+      <tr><td>Username</td><td>{{ a['username'] or '—' }}</td></tr>
+      <tr><td>Detection Rule</td><td>{{ a['rule_code'] }}</td></tr>
+      <tr><td>First Seen</td><td>{{ a['first_seen'] }}</td></tr>
+      <tr><td>Last Seen</td><td>{{ a['last_seen'] }}</td></tr>
+    </table>
+    <p class="alert-detail">{{ a['detail'] }}</p>
+    <div class="alert-actions">
+      <a class="btn btn-mini" href="{{ url_for('investigate_alert', alert_id=a['id']) }}">View Details</a>
+      <form method="post" action="{{ url_for('update_alert_status', alert_id=a['id']) }}">
+        <input type="hidden" name="status" value="Investigating">
+        <button class="btn btn-mini" type="submit">Investigate</button>
+      </form>
+      <form method="post" action="{{ url_for('update_alert_status', alert_id=a['id']) }}">
+        <input type="hidden" name="status" value="Investigating">
+        <button class="btn btn-mini" type="submit">Acknowledge</button>
+      </form>
+      <form method="post" action="{{ url_for('update_alert_status', alert_id=a['id']) }}">
+        <input type="hidden" name="status" value="Resolved">
+        <button class="btn btn-mini btn-resolve" type="submit">Resolve</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted">No alerts match this filter. Try running a simulation from the Dashboard.</p>
+  {% endfor %}
+</div>
+{% endblock %}

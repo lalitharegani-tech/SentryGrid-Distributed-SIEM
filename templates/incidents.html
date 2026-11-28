@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Incidents{% endblock %}
+{% block content %}
+
+<div class="page-header"><h1>Correlated Security Incidents</h1></div>
+
+<div class="table-card">
+  <table class="data-table">
+    <thead><tr><th>Title</th><th>Source IP</th><th>Target</th><th>User</th><th>Severity</th><th>First Seen</th><th>Last Seen</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for i in incidents %}
+      <tr>
+        <td>{{ i['title'] }}</td>
+        <td>{{ i['source_ip'] or '—' }}</td>
+        <td>{{ i['target_host'] or '—' }}</td>
+        <td>{{ i['username'] or '—' }}</td>
+        <td><span class="badge badge-{{ i['severity']|lower }}">{{ i['severity'] }}</span></td>
+        <td>{{ i['first_seen'] }}</td>
+        <td>{{ i['last_seen'] }}</td>
+        <td>{{ i['status'] }}</td>
+        <td>
+          <a class="btn btn-mini" href="{{ url_for('incident_detail', incident_id=i['id']) }}">View</a>
+          <a class="btn btn-mini" href="{{ url_for('timeline', incident_id=i['id']) }}">Timeline</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">No correlated incidents yet. An incident forms once 2+ different detection rules fire for the same source IP / host.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

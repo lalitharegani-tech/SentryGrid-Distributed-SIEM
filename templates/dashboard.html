@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SentryGrid SIEM{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Enterprise Security Dashboard</h1>
+  <form method="post" action="{{ url_for('simulate') }}" class="sim-form">
+    <select name="sim_type">
+      <option value="brute_force">Simulate Brute Force</option>
+      <option value="suspicious_powershell">Simulate Suspicious PowerShell</option>
+      <option value="privilege_escalation">Simulate Privilege Escalation</option>
+      <option value="auth_anomaly">Simulate Authentication Anomaly</option>
+      <option value="normal">Generate Normal Events</option>
+    </select>
+    <button type="submit" class="btn btn-accent">⚡ Generate Security Events</button>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Events</span>
+    <span class="kpi-value">{{ "{:,}".format(total_events) }}</span>
+  </div>
+  <div class="kpi-card kpi-alert">
+    <span class="kpi-label">Security Alerts</span>
+    <span class="kpi-value">{{ total_alerts }}</span>
+  </div>
+  <div class="kpi-card kpi-high">
+    <span class="kpi-label">High Severity</span>
+    <span class="kpi-value">{{ high }}</span>
+  </div>
+  <div class="kpi-card kpi-medium">
+    <span class="kpi-label">Medium Severity</span>
+    <span class="kpi-value">{{ medium }}</span>
+  </div>
+  <div class="kpi-card kpi-low">
+    <span class="kpi-label">Low Severity</span>
+    <span class="kpi-value">{{ low }}</span>
+  </div>
+</div>
+
+<div class="chart-grid">
+  <div class="chart-card"><h3>Events by Source (OS)</h3><canvas id="chartEventsByOs"></canvas></div>
+  <div class="chart-card"><h3>Events Over Time</h3><canvas id="chartEventsOverTime"></canvas></div>
+  <div class="chart-card"><h3>Top Attack Types</h3><canvas id="chartAttackTypes"></canvas></div>
+  <div class="chart-card"><h3>Top Source IPs</h3><canvas id="chartTopIps"></canvas></div>
+  <div class="chart-card"><h3>Alerts by Severity</h3><canvas id="chartAlertSeverity"></canvas></div>
+  <div class="chart-card"><h3>Most Active Hosts</h3><canvas id="chartActiveHosts"></canvas></div>
+  <div class="chart-card"><h3>Auth Success vs Failure</h3><canvas id="chartAuth"></canvas></div>
+  <div class="chart-card wide">
+    <h3>Recent Alerts</h3>
+    <table class="data-table">
+      <thead><tr><th>Severity</th><th>Type</th><th>Source IP</th><th>Target</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for a in recent_alerts %}
+        <tr>
+          <td><span class="badge badge-{{ a['severity']|lower }}">{{ a['severity'] }}</span></td>
+          <td>{{ a['alert_type'] }}</td>
+          <td>{{ a['source_ip'] or '—' }}</td>
+          <td>{{ a['target_host'] or '—' }}</td>
+          <td>{{ a['status'] }}</td>
+          <td><a class="btn btn-mini" href="{{ url_for('investigate_alert', alert_id=a['id']) }}">Investigate</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No alerts yet — run a simulation or import logs.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const palette = ['#3ee6a0','#ff6b6b','#ffb020','#4ea1ff','#b48bff','#33d1c9','#ff8fb1'];
+
+new Chart(document.getElementById('chartEventsByOs'), {
+  type: 'doughnut',
+  data: {
+    labels: [{% for r in events_by_os %}"{{ r['os'] or 'Unknown' }}",{% endfor %}],
+    datasets: [{ data: [{% for r in events_by_os %}{{ r['c'] }},{% endfor %}], backgroundColor: palette }]
+  },
+  options: { plugins: { legend: { labels: { color: '#c9d5e3' } } } }
+});
+
+new Chart(document.getElementById('chartEventsOverTime'), {
+  type: 'line',
+  data: {
+    labels: [{% for r in events_over_time %}"{{ r['bucket'] }}",{% endfor %}],
+    datasets: [{ label: 'Events', data: [{% for r in events_over_time %}{{ r['c'] }},{% endfor %}],
+      borderColor: '#3ee6a0', backgroundColor: 'rgba(62,230,160,0.15)', tension: 0.3, fill: true }]
+  },
+  options: { scales: { x: { ticks: { color: '#8ea0b5' } }, y: { ticks: { color: '#8ea0b5' } } },
+    plugins: { legend: { labels: { color: '#c9d5e3' } } } }
+});
+
+new Chart(document.getElementById('chartAttackTypes'), {
+  type: 'bar',
+  data: {
+    labels: [{% for r in top_attack_types %}"{{ r['alert_type'] }}",{% endfor %}],
+    datasets: [{ label: 'Count', data: [{% for r in top_attack_types %}{{ r['c'] }},{% endfor %}], backgroundColor: '#ff6b6b' }]
+  },
+  options: { indexAxis: 'y', scales: { x: { ticks: { color: '#8ea0b5' } }, y: { ticks: { color: '#8ea0b5' } } },
+    plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('chartTopIps'), {
+  type: 'bar',
+  data: {
+    labels: [{% for r in top_source_ips %}"{{ r['source_ip'] }}",{% endfor %}],
+    datasets: [{ label: 'Events', data: [{% for r in top_source_ips %}{{ r['c'] }},{% endfor %}], backgroundColor: '#4ea1ff' }]
+  },
+  options: { scales: { x: { ticks: { color: '#8ea0b5' } }, y: { ticks: { color: '#8ea0b5' } } },
+    plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('chartAlertSeverity'), {
+  type: 'pie',
+  data: {
+    labels: [{% for r in alerts_by_severity %}"{{ r['severity'] }}",{% endfor %}],
+    datasets: [{ data: [{% for r in alerts_by_severity %}{{ r['c'] }},{% endfor %}], backgroundColor: palette }]
+  },
+  options: { plugins: { legend: { labels: { color: '#c9d5e3' } } } }
+});
+
+new Chart(document.getElementById('chartActiveHosts'), {
+  type: 'bar',
+  data: {
+    labels: [{% for r in most_active_hosts %}"{{ r['host'] }}",{% endfor %}],
+    datasets: [{ label: 'Events', data: [{% for r in most_active_hosts %}{{ r['c'] }},{% endfor %}], backgroundColor: '#b48bff' }]
+  },
+  options: { scales: { x: { ticks: { color: '#8ea0b5' } }, y: { ticks: { color: '#8ea0b5' } } },
+    plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('chartAuth'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Success', 'Failure'],
+    datasets: [{ data: [{{ auth_success }}, {{ auth_fail }}], backgroundColor: ['#3ee6a0', '#ff6b6b'] }]
+  },
+  options: { plugins: { legend: { labels: { color: '#c9d5e3' } } } }
+});
+</script>
+{% endblock %}

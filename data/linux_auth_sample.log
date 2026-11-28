@@ -1,0 +1,34 @@
+Sep 17 10:29:58 Ubuntu-01 sshd[2201]: Failed password for admin from 192.168.1.50 port 51322 ssh2
+Sep 17 10:30:01 Ubuntu-01 sshd[2202]: Failed password for admin from 192.168.1.50 port 51323 ssh2
+Sep 17 10:30:04 Ubuntu-01 sshd[2203]: Failed password for admin from 192.168.1.50 port 51324 ssh2
+Sep 17 10:30:07 Ubuntu-01 sshd[2204]: Failed password for admin from 192.168.1.50 port 51325 ssh2
+Sep 17 10:30:11 Ubuntu-01 sshd[2205]: Failed password for admin from 192.168.1.50 port 51326 ssh2
+Sep 17 10:30:15 Ubuntu-01 sshd[2206]: Failed password for admin from 192.168.1.50 port 51327 ssh2
+Sep 17 10:30:19 Ubuntu-01 sshd[2207]: Failed password for admin from 192.168.1.50 port 51328 ssh2
+Sep 17 10:30:24 Ubuntu-01 sshd[2208]: Failed password for admin from 192.168.1.50 port 51329 ssh2
+Sep 17 10:30:29 Ubuntu-01 sshd[2209]: Failed password for admin from 192.168.1.50 port 51330 ssh2
+Sep 17 10:30:35 Ubuntu-01 sshd[2210]: Failed password for admin from 192.168.1.50 port 51331 ssh2
+Sep 17 10:30:41 Ubuntu-01 sshd[2211]: Failed password for admin from 192.168.1.50 port 51332 ssh2
+Sep 17 10:30:47 Ubuntu-01 sshd[2212]: Failed password for admin from 192.168.1.50 port 51333 ssh2
+Sep 17 10:30:53 Ubuntu-01 sshd[2213]: Failed password for admin from 192.168.1.50 port 51334 ssh2
+Sep 17 10:31:00 Ubuntu-01 sshd[2214]: Failed password for admin from 192.168.1.50 port 51335 ssh2
+Sep 17 10:31:07 Ubuntu-01 sshd[2215]: Failed password for admin from 192.168.1.50 port 51336 ssh2
+Sep 17 10:31:15 Ubuntu-01 sshd[2216]: Failed password for admin from 192.168.1.50 port 51337 ssh2
+Sep 17 10:31:23 Ubuntu-01 sshd[2217]: Failed password for admin from 192.168.1.50 port 51338 ssh2
+Sep 17 10:31:31 Ubuntu-01 sshd[2218]: Failed password for admin from 192.168.1.50 port 51339 ssh2
+Sep 17 10:31:40 Ubuntu-01 sshd[2219]: Failed password for admin from 192.168.1.50 port 51340 ssh2
+Sep 17 10:31:49 Ubuntu-01 sshd[2220]: Failed password for admin from 192.168.1.50 port 51341 ssh2
+Sep 17 10:31:58 Ubuntu-01 sshd[2221]: Failed password for admin from 192.168.1.50 port 51342 ssh2
+Sep 17 10:32:08 Ubuntu-01 sshd[2222]: Failed password for admin from 192.168.1.50 port 51343 ssh2
+Sep 17 10:32:18 Ubuntu-01 sshd[2223]: Failed password for admin from 192.168.1.50 port 51344 ssh2
+Sep 17 10:32:29 Ubuntu-01 sshd[2224]: Failed password for admin from 192.168.1.50 port 51345 ssh2
+Sep 17 10:32:40 Ubuntu-01 sshd[2225]: Failed password for admin from 192.168.1.50 port 51346 ssh2
+Sep 17 10:33:00 Ubuntu-01 sshd[2226]: Accepted password for admin from 192.168.1.50 port 51350 ssh2
+Sep 17 10:33:05 Ubuntu-01 sudo[2230]: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/bin/bash
+Sep 17 10:33:20 Ubuntu-01 sudo[2231]: admin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/usr/bin/whoami
+Sep 09 08:01:00 Ubuntu-01 sshd[1001]: Accepted password for user1 from 10.0.0.15 port 44210 ssh2
+Sep 09 08:15:00 Ubuntu-01 sudo[1005]: user1 : TTY=pts/1 ; PWD=/home/user1 ; USER=root ; COMMAND=/usr/bin/apt update
+Sep 17 12:00:00 Ubuntu-02 sshd[3001]: Accepted password for deploy from 10.0.0.40 port 33221 ssh2
+Sep 17 12:00:05 Ubuntu-02 sshd[3002]: Failed password for invalid user oracle from 198.51.100.77 port 40011 ssh2
+Sep 17 12:00:07 Ubuntu-02 sshd[3003]: Failed password for invalid user postgres from 198.51.100.77 port 40012 ssh2
+Sep 17 12:00:09 Ubuntu-02 sshd[3004]: Failed password for invalid user test from 198.51.100.77 port 40013 ssh2
